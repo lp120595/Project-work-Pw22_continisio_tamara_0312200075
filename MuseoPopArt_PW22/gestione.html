@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Museo Pop Art - Area Gestionale</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      background-color: #f4f5f7;
+      color: #1f2937;
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, #111827, #374151);
+      color: #ffffff;
+      padding: 1.5rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      letter-spacing: 0.5px;
+    }
+
+    header p {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .nav-links a,
+    .btn-aggiorna {
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      text-decoration: none;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .nav-links a:hover,
+    .btn-aggiorna:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      display: grid;
+      gap: 2rem;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+
+    .kpi-card {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 1.25rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      border-left: 4px solid #e11d48;
+    }
+
+    .kpi-card h3 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      color: #6b7280;
+      margin-bottom: 0.4rem;
+    }
+
+    .kpi-card .valore {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #111827;
+    }
+
+    section {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      overflow-x: auto;
+    }
+
+    h2 {
+      margin-bottom: 1rem;
+      color: #111827;
+      border-bottom: 2px solid #f3f4f6;
+      padding-bottom: 0.5rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.75rem;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    th {
+      background-color: #f9fafb;
+      color: #374151;
+      font-weight: bold;
+    }
+
+    tr:hover td {
+      background-color: #f9fafb;
+    }
+
+    .vuoto {
+      color: #6b7280;
+      font-style: italic;
+      padding: 0.5rem 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Museo Pop Art — Area Gestionale</h1>
+      <p>Monitoraggio Mostre, Prenotazioni e Richieste di Assistenza</p>
+    </div>
+    <nav class="nav-links">
+      <button type="button" class="btn-aggiorna" onclick="caricaDashboard()">Aggiorna Dati</button>
+      <a href="/index.html">&larr; Area Visitatori</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- RIEPILOGO KPI -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <h3>Mostre Attive</h3>
+        <div class="valore" id="kpi-mostre">-</div>
+      </div>
+      <div class="kpi-card">
+        <h3>Biglietti Prenotati</h3>
+        <div class="valore" id="kpi-biglietti">-</div>
+      </div>
+      <div class="kpi-card">
+        <h3>Utenti Registrati</h3>
+        <div class="valore" id="kpi-utenti">-</div>
+      </div>
+      <div class="kpi-card">
+        <h3>Media Voti Recensioni</h3>
+        <div class="valore" id="kpi-voti">-</div>
+      </div>
+    </div>
+
+    <!-- TABELLA STATO MOSTRE -->
+    <section>
+      <h2>Stato Capienza Mostre</h2>
+      <div id="box-mostre">
+        <p class="vuoto">Caricamento dati...</p>
+      </div>
+    </section>
+
+    <!-- TABELLA PRENOTAZIONI -->
+    <section>
+      <h2>Elenco Prenotazioni</h2>
+      <div id="box-prenotazioni">
+        <p class="vuoto">Caricamento prenotazioni...</p>
+      </div>
+    </section>
+
+    <!-- TABELLA ASSISTENZA -->
+    <section>
+      <h2>Richieste di Assistenza Ricevute</h2>
+      <div id="box-assistenza">
+        <p class="vuoto">Caricamento richieste...</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    async function caricaDashboard() {
+      try {
+        const [resDash, resEventi] = await Promise.all([
+          fetch("/api/admin/dashboard"),
+          fetch("/api/eventi")
+        ]);
+
+        const dash = await resDash.json();
+        const eventi = await resEventi.json();
+
+        const kpi = dash.kpi || {};
+        const prenotazioni = dash.prenotazioni || [];
+        const assistenza = dash.assistenza || [];
+
+        document.getElementById("kpi-mostre").textContent = kpi.totale_eventi ?? eventi.length;
+        document.getElementById("kpi-biglietti").textContent = kpi.biglietti_prenotati ?? 0;
+        document.getElementById("kpi-utenti").textContent = kpi.totale_utenti ?? 0;
+        document.getElementById("kpi-voti").textContent = kpi.media_voti ? `${kpi.media_voti} / 5` : "N/D";
+
+        renderMostre(eventi);
+        renderPrenotazioni(prenotazioni);
+        renderAssistenza(assistenza);
+      } catch (err) {
+        document.getElementById("box-mostre").innerHTML =
+          '<p class="vuoto">Errore nel caricamento dei dati gestionali.</p>';
+      }
+    }
+
+    function renderMostre(eventi) {
+      const box = document.getElementById("box-mostre");
+      if (!eventi.length) {
+        box.innerHTML = '<p class="vuoto">Nessuna mostra registrata.</p>';
+        return;
+      }
+
+      const righe = eventi.map((ev) => `
+        <tr>
+          <td>${ev.titolo}</td>
+          <td>${ev.data_evento}</td>
+          <td>${ev.sala}</td>
+          <td>${ev.posti_disponibili} / ${ev.posti_totali}</td>
+        </tr>
+      `).join("");
+
+      box.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Titolo Mostra</th>
+              <th>Data</th>
+              <th>Sala</th>
+              <th>Posti Disponibili</th>
+            </tr>
+          </thead>
+          <tbody>${righe}</tbody>
+        </table>
+      `;
+    }
+
+    function renderPrenotazioni(prenotazioni) {
+      const box = document.getElementById("box-prenotazioni");
+      if (!prenotazioni.length) {
+        box.innerHTML = '<p class="vuoto">Nessuna prenotazione presente.</p>';
+        return;
+      }
+
+      const righe = prenotazioni.map((p) => `
+        <tr>
+          <td>#${p.id_prenotazione}</td>
+          <td>${p.nome_cognome}</td>
+          <td>${p.email}</td>
+          <td>${p.evento}</td>
+          <td>${p.num_biglietti}</td>
+          <td>${p.data_prenotazione}</td>
+        </tr>
+      `).join("");
+
+      box.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Visitatore</th>
+              <th>Email</th>
+              <th>Mostra</th>
+              <th>Biglietti</th>
+              <th>Data Prenotazione</th>
+            </tr>
+          </thead>
+          <tbody>${righe}</tbody>
+        </table>
+      `;
+    }
+
+    function renderAssistenza(assistenza) {
+      const box = document.getElementById("box-assistenza");
+      if (!assistenza.length) {
+        box.innerHTML = '<p class="vuoto">Nessuna richiesta di assistenza presente.</p>';
+        return;
+      }
+
+      const righe = assistenza.map((a) => `
+        <tr>
+          <td>#${a.id_assistenza}</td>
+          <td>${a.nome_cognome}</td>
+          <td>${a.email}</td>
+          <td>${a.oggetto}</td>
+          <td>${a.messaggio}</td>
+          <td>${a.data_richiesta}</td>
+        </tr>
+      `).join("");
+
+      box.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Utente</th>
+              <th>Email</th>
+              <th>Oggetto</th>
+              <th>Messaggio</th>
+              <th>Data</th>
+            </tr>
+          </thead>
+          <tbody>${righe}</tbody>
+        </table>
+      `;
+    }
+
+    caricaDashboard();
+  </script>
+</body>
+</html>

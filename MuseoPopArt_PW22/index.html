@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Museo Pop Art - Area Visitatori</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 9px;
+      font-family: 'Arial', 'Calibri', sans-serif, Helvetica, sans-serif;
+    }
+
+    body {
+      background-color: #e6c0dddf;
+      color: #222;
+      line-height: 1.5;
+    }
+
+    header {
+      background: conic-gradient(from 360deg, #1608b4, rgba(180, 8, 8, 0.69) 92.44%, #270bf5);
+      color: #fff;
+      padding: 1.5rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      letter-spacing: 0.5px;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      opacity: 0.95;
+    }
+
+    .btn-admin {
+      background: rgba(0, 0, 0, 0.25);
+      color: #fff;
+      text-decoration: none;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      transition: background 0.2s;
+    }
+
+    .btn-admin:hover {
+      background: rgba(0, 0, 0, 0.45);
+    }
+
+    main {
+      max-width: 1050px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      display: grid;
+      gap: 2rem;
+    }
+
+    section {
+      background: conic-gradient(from 360deg, #1608b4, rgba(180, 8, 8, 0.69) 92.44%, #270bf5);
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    h2 {
+      margin-bottom: 1rem;
+      color: #ffedff;
+      border-bottom: 2px solid #ffe4e6;
+      padding-bottom: 0.4rem;
+    }
+
+    .eventi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+
+    .evento-card {
+      border: 1px solid #e7e78e;
+      border-radius: 50px;
+      padding: 1rem;
+      background: #ffedff;
+    }
+
+    .evento-card h3 {
+      margin-bottom: 0.4rem;
+      color: #111827;
+    }
+
+    .badge {
+      display: inline-block;
+      margin-top: 0.5rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      background: #d1fae5;
+      color: #0c0d0c;
+    }
+
+    .badge.esaurito {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .due-colonne {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 2rem;
+    }
+
+    form {
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    label {
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+
+    input, select, textarea, button {
+      width: 100%;
+      padding: 0.65rem;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+
+    button {
+      background-color: #e11d48;
+      color: #fff;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background-color: #be123c;
+    }
+
+    .esito {
+      margin-top: 0.5rem;
+      font-size: 0.9rem;
+      font-weight: bold;
+    }
+
+    .esito.ok {
+      color: #15803d;
+    }
+
+    .esito.err {
+      color: #b91c1c;
+    }
+
+    .recensione-item {
+      border-bottom: 1px solid #e5e7eb;
+      padding: 0.75rem 0;
+    }
+
+    .recensione-item:last-child {
+      border-bottom: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Museo Pop Art</h1>
+      <p>Prenota la tua prossima visita!</p>
+    </div>
+    <a href="/gestione.html" class="btn-admin">Area Gestionale &rarr;</a>
+  </header>
+
+  <main>
+    <!-- SEZIONE MOSTRE E EVENTI -->
+    <section>
+      <h2>Mostre ed Eventi in Programma</h2>
+      <div id="lista-eventi" class="eventi-grid">
+        <p>Caricamento mostre in corso...</p>
+      </div>
+    </section>
+
+    <!-- PRENOTAZIONE E RECENSIONI -->
+    <div class="due-colonne">
+      <section>
+        <h2>Prenota la tua Visita</h2>
+        <form id="form-prenotazione">
+          <div>
+            <label for="pren-nome">Nome e Cognome</label>
+            <input type="text" id="pren-nome" required placeholder="Es. Davide Rossi" />
+          </div>
+          <div>
+            <label for="pren-email">Email</label>
+            <input type="email" id="pren-email" required placeholder="davide.rossi@email.it" />
+          </div>
+          <div>
+            <label for="pren-evento">Mostra / Evento</label>
+            <select id="pren-evento" required></select>
+          </div>
+          <div>
+            <label for="pren-posti">Numero Biglietti</label>
+            <input type="number" id="pren-posti" min="1" max="20" value="1" required />
+          </div>
+          <button type="submit">Conferma Prenotazione</button>
+          <div id="esito-prenotazione" class="esito"></div>
+        </form>
+      </section>
+
+      <section>
+        <h2>Lascia una Recensione</h2>
+        <form id="form-recensione">
+          <div>
+            <label for="rec-nome">Nome e Cognome</label>
+            <input type="text" id="rec-nome" required placeholder="Es. Sara Rossi" />
+          </div>
+          <div>
+            <label for="rec-email">Email</label>
+            <input type="email" id="rec-email" required placeholder="sara.rossi@email.it" />
+          </div>
+          <div>
+            <label for="rec-evento">Mostra Visitata</label>
+            <select id="rec-evento" required></select>
+          </div>
+          <div>
+            <label for="rec-voto">Valutazione (1 - 5)</label>
+            <select id="rec-voto" required>
+              <option value="5">5 - Eccellente</option>
+              <option value="4">4 - Molto buono</option>
+              <option value="3">3 - Buono</option>
+              <option value="2">2 - Sufficiente</option>
+              <option value="1">1 - Scarso</option>
+            </select>
+          </div>
+          <div>
+            <label for="rec-commento">Commento</label>
+            <textarea id="rec-commento" rows="3" required placeholder="Racconta la tua esperienza..."></textarea>
+          </div>
+          <button type="submit">Invia Recensione</button>
+          <div id="esito-recensione" class="esito"></div>
+        </form>
+      </section>
+    </div>
+
+    <!-- RECENSIONI DEI VISITATORI -->
+    <section>
+      <h2>Cosa dicono i Visitatori</h2>
+      <div id="lista-recensioni">
+        <p>Caricamento recensioni...</p>
+      </div>
+    </section>
+
+    <!-- RICHIESTA ASSISTENZA -->
+    <section>
+      <h2>Hai bisogno di Assistenza?</h2>
+      <form id="form-assistenza">
+        <div class="due-colonne">
+          <div>
+            <label for="ass-nome">Nome e Cognome</label>
+            <input type="text" id="ass-nome" required placeholder="Il tuo nome e cognome" />
+          </div>
+          <div>
+            <label for="ass-email">Email di contatto</label>
+            <input type="email" id="ass-email" required placeholder="tua@email.it" />
+          </div>
+        </div>
+        <div>
+          <label for="ass-oggetto">Oggetto</label>
+          <input type="text" id="ass-oggetto" required placeholder="Es. Informazioni orari o biglietti" />
+        </div>
+        <div>
+          <label for="ass-messaggio">Messaggio</label>
+          <textarea id="ass-messaggio" rows="3" required placeholder="Scrivi qui la tua richiesta..."></textarea>
+        </div>
+        <button type="submit">Invia Richiesta</button>
+        <div id="esito-assistenza" class="esito"></div>
+      </form>
+    </section>
+  </main>
+  <script>
+    function formattaDataIT(dataStr) {
+      if (!dataStr) return "";
+      const [data, ora] = dataStr.split(" ");
+      const [anno, mese, giorno] = data.split("-");
+      if (!anno || !mese || !giorno) return dataStr;
+      return ora ? `${giorno}/${mese}/${anno} ${ora}` : `${giorno}/${mese}/${anno}`;
+    }
+  </script>
+  <script>
+    async function caricaEventi() {
+      const contenitore = document.getElementById("lista-eventi");
+      const selectPren = document.getElementById("pren-evento");
+      const selectRec = document.getElementById("rec-evento");
+
+      try {
+        const res = await fetch("/api/eventi");
+        const eventi = await res.json();
+
+        contenitore.innerHTML = "";
+        selectPren.innerHTML = "";
+        selectRec.innerHTML = "";
+
+        eventi.forEach((ev) => {
+          const esaurito = ev.posti_disponibili <= 0;
+          const card = document.createElement("div");
+          card.className = "evento-card";
+          card.innerHTML = `
+            <h3>${ev.titolo}</h3>
+            <p><strong>Data:</strong> ${formattaDataIT(ev.data_evento)}</p>
+            <p><strong>Sala:</strong> ${ev.sala}</p>
+            <span class="badge ${esaurito ? "esaurito" : ""}">
+              ${esaurito ? "Posti esauriti" : `Posti disponibili: ${ev.posti_disponibili} / ${ev.posti_totali}`}
+            </span>
+          `;
+          contenitore.appendChild(card);
+
+          const optRec = document.createElement("option");
+          optRec.value = ev.id_evento;
+          optRec.textContent = ev.titolo;
+          selectRec.appendChild(optRec);
+
+          if (!esaurito) {
+            const optPren = document.createElement("option");
+            optPren.value = ev.id_evento;
+            optPren.textContent = `${ev.titolo} (${ev.posti_disponibili} posti)`;
+            selectPren.appendChild(optPren);
+          }
+        });
+
+        if (!selectPren.options.length) {
+          const opt = document.createElement("option");
+          opt.textContent = "Nessun posto disponibile";
+          selectPren.appendChild(opt);
+        }
+      } catch (err) {
+        contenitore.innerHTML = "<p>Errore nel caricamento delle mostre.</p>";
+      }
+    }
+
+    async function caricaRecensioni() {
+      const contenitore = document.getElementById("lista-recensioni");
+      try {
+        const res = await fetch("/api/recensioni");
+        const recensioni = await res.json();
+
+        if (!recensioni.length) {
+          contenitore.innerHTML = "<p>Nessuna recensione presente. Lascia la prima!</p>";
+          return;
+        }
+
+        contenitore.innerHTML = recensioni
+          .map(
+            (r) => `
+            <div class="recensione-item">
+              <strong>${r.nome_cognome}</strong> &mdash; <em>${r.evento}</em> &mdash; Voto: ${r.voto}/5
+              <p>${r.commento || ""}</p>
+            </div>
+          `
+          )
+          .join("");
+      } catch (err) {
+        contenitore.innerHTML = "<p>Impossibile caricare le recensioni.</p>";
+      }
+    }
+
+    document.getElementById("form-prenotazione").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const esito = document.getElementById("esito-prenotazione");
+      esito.textContent = "Invio in corso...";
+      esito.className = "esito";
+
+      const payload = {
+        nome_cognome: document.getElementById("pren-nome").value.trim(),
+        email: document.getElementById("pren-email").value.trim(),
+        id_evento: Number(document.getElementById("pren-evento").value),
+        num_biglietti: Number(document.getElementById("pren-posti").value),
+      };
+
+      try {
+        const res = await fetch("/api/prenotazioni", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.errore || "Errore nella prenotazione");
+
+        esito.textContent = data.messaggio || "Prenotazione confermata!";
+        esito.className = "esito ok";
+        e.target.reset();
+        caricaEventi();
+      } catch (err) {
+        esito.textContent = err.message;
+        esito.className = "esito err";
+      }
+    });
+
+    document.getElementById("form-recensione").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const esito = document.getElementById("esito-recensione");
+      esito.textContent = "Invio in corso...";
+      esito.className = "esito";
+
+      const payload = {
+        nome_cognome: document.getElementById("rec-nome").value.trim(),
+        email: document.getElementById("rec-email").value.trim(),
+        id_evento: Number(document.getElementById("rec-evento").value),
+        voto: Number(document.getElementById("rec-voto").value),
+        commento: document.getElementById("rec-commento").value.trim(),
+      };
+
+      try {
+        const res = await fetch("/api/feedback", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.errore || "Errore nell'invio");
+
+        esito.textContent = data.messaggio || "Grazie per la tua recensione!";
+        esito.className = "esito ok";
+        e.target.reset();
+        caricaRecensioni();
+      } catch (err) {
+        esito.textContent = err.message;
+        esito.className = "esito err";
+      }
+    });
+
+    document.getElementById("form-assistenza").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const esito = document.getElementById("esito-assistenza");
+      esito.textContent = "Invio in corso...";
+      esito.className = "esito";
+
+      const payload = {
+        nome_cognome: document.getElementById("ass-nome").value.trim(),
+        email: document.getElementById("ass-email").value.trim(),
+        oggetto: document.getElementById("ass-oggetto").value.trim(),
+        messaggio: document.getElementById("ass-messaggio").value.trim(),
+      };
+
+      try {
+        const res = await fetch("/api/assistenza", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.errore || "Errore nell'invio");
+
+        esito.textContent = data.messaggio || "Richiesta inviata!";
+        esito.className = "esito ok";
+        e.target.reset();
+      } catch (err) {
+        esito.textContent = err.message;
+        esito.className = "esito err";
+      }
+    });
+
+    caricaEventi();
+    caricaRecensioni();
+  </script>
+  </body>
+</html>
+    
